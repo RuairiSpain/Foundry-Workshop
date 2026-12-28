@@ -12,8 +12,28 @@
 # versions across labs today; if a future lab needs one that conflicts
 # with an existing pin, resolve the conflict there before adding it
 # here, the same way you'd resolve it in any shared environment.
-
-agent-framework==1.14.0
+#
+# agent-framework-core (not the agent-framework meta-package) plus
+# only the specific integration packages the labs actually import:
+# installing bare `agent-framework==1.14.0` pulls in its `[all]` extra
+# unconditionally (it's an unconditional dependency of that package,
+# not something a requirements.txt pin controls), which drags in every
+# provider integration at once — including several
+# (agent-framework-copilotstudio, agent-framework-declarative, and
+# their own transitive deps like microsoft-agents-copilotstudio-client
+# and powerfx) that no lab uses, that have had frequent, loosely-bound
+# releases, and that pip's resolver cannot solve together within its
+# depth limit ("resolution-too-deep"). Verified in a clean venv:
+# installing only these 5 packages resolves in seconds and provides
+# every `agent_framework.*` symbol the labs import — foundry,
+# orchestrations, github, and a2a are lazy-loading namespaces inside
+# agent-framework-core itself, each re-exporting from exactly one of
+# these separately-versioned packages.
+agent-framework-core==1.14.0
+agent-framework-foundry==1.11.0
+agent-framework-orchestrations==1.1.0
+agent-framework-github-copilot==1.0.2
+agent-framework-a2a==1.0.0b260730
 azure-ai-agents==1.1.0
 azure-ai-contentsafety==1.0.0
 azure-ai-projects==2.3.0
